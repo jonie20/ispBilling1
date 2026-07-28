@@ -323,8 +323,54 @@ class Mpesa
         if ($result['success']) {
             $stmt = $this->db->prepare('UPDATE mpesa_transactions SET payment_id = :pid WHERE checkout_request_id = :id');
             $stmt->execute(['pid' => $result['id'], 'id' => $checkoutRequestId]);
+
+            $this->maybeIssueHotspotVoucher((int) $transaction['customer_id'], (int) $result['id']);
         } else {
             error_log('Mpesa::finalizeTransaction — Payment::create failed for ' . $checkoutRequestId . ': ' . json_encode($result));
+        }
+    }
+
+    /**
+     * If this payment was for a self-service Hotspot voucher purchase
+     * (hotspot/portal.php) — identified by the customer record being a
+     * freshly created, still-`pending` Hotspot customer with a package
+     * assigned — issues the voucher and activates the customer. Ordinary
+     * PPPoE/existing-customer payments never match this (they're not
+     * `pending` with no prior invoice history in this shape), so this
+     * never fires for the normal billing flow.
+     */
+    private function maybeIssueHotspotVoucher(int $customerId, int $paymentId): void
+    {
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT id, status, connection_type, package_id, router_id
+                 FROM customers WHERE id = :id LIMIT 1'
+            );
+            $stmt->execute(['id' => $customerId]);
+            $customer = $stmt->fetch();
+
+            if (!$customer || $customer['status'] !== 'pending' || $customer['connection_type'] !== 'hotspot'
+                || empty($customer['package_id']) || empty($customer['router_id'])
+            ) {
+                return;
+            }
+
+            $voucher = new Voucher();
+            $result = $voucher->generateForPurchase(
+                (int) $customer['package_id'],
+                (int) $customer['router_id'],
+                $customerId,
+                $paymentId
+            );
+
+            if ($result['success']) {
+                $stmt = $this->db->prepare('UPDATE customers SET status = "active" WHERE id = :id');
+                $stmt->execute(['id' => $customerId]);
+            } else {
+                error_log("Mpesa::maybeIssueHotspotVoucher — voucher issuance failed for customer #$customerId: " . ($result['message'] ?? ''));
+            }
+        } catch (Throwable $e) {
+            error_log('Mpesa::maybeIssueHotspotVoucher failed: ' . $e->getMessage());
         }
     }
 

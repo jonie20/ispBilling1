@@ -193,6 +193,19 @@ class Customer
     }
 
     /**
+     * Used by the self-service Hotspot purchase portal to reuse a
+     * returning walk-up buyer's record instead of creating a fresh one
+     * on every purchase.
+     */
+    public function findByPhone(string $phone): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM customers WHERE phone = :phone ORDER BY created_at DESC LIMIT 1');
+        $stmt->execute(['phone' => $phone]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    /**
      * @return array{rows: array, total: int}
      */
     public function search(string $keyword = '', string $status = '', int $page = 1, int $perPage = 20): array

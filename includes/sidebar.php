@@ -33,6 +33,9 @@ function navActive(string $page, string $current): string
         <a href="<?= APP_URL ?>/packages/packages.php" class="sidebar-link <?= navActive('packages', $currentPage) ?>">
             <i class="fa-solid fa-box"></i> Packages
         </a>
+        <a href="<?= APP_URL ?>/packages/vouchers.php" class="sidebar-link <?= navActive('vouchers', $currentPage) ?>">
+            <i class="fa-solid fa-ticket"></i> Hotspot Vouchers
+        </a>
         <?php endif; ?>
 
         <?php if (Auth::hasRole(['administrator', 'cashier'])): ?>

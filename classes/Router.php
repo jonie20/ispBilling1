@@ -438,6 +438,93 @@ class Router
     }
 
     /**
+     * Creates a single anonymous, self-contained Hotspot login for a
+     * voucher: username and password are both the voucher code (so the
+     * captive portal login page only needs one input box — see the
+     * login.html template), bound to the package's rate-limit profile,
+     * with a total connected-time cap of $validityDays days. Unlike
+     * syncCustomerAccount()'s Hotspot path (MAC-bound, no time limit,
+     * for known monthly customers), this is for anonymous walk-up/
+     * self-service buyers.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function createHotspotVoucherUser(int $routerId, string $code, ?string $profile, int $validityDays): array
+    {
+        $router = $this->find($routerId);
+        if (!$router) {
+            return ['success' => false, 'message' => 'Router not found.'];
+        }
+
+        try {
+            $api = $this->openConnection($router);
+
+            $existing = $api->command('/ip/hotspot/user/print', ['?name' => $code]);
+            $params = [
+                'name' => $code,
+                'password' => $code,
+                'limit-uptime' => ($validityDays * 24) . 'h',
+                'disabled' => 'no',
+            ];
+            if ($profile) {
+                $params['profile'] = $profile;
+            }
+
+            if (!empty($existing)) {
+                $api->command('/ip/hotspot/user/set', array_merge(['numbers' => $existing[0]['.id']], $params));
+            } else {
+                $api->command('/ip/hotspot/user/add', $params);
+            }
+
+            $api->close();
+
+            $this->log($routerId, 'create_voucher', "Created voucher hotspot user $code (valid {$validityDays}d)", 'success');
+            return ['success' => true, 'message' => 'Voucher created on router.'];
+        } catch (Throwable $e) {
+            $this->log($routerId, 'create_voucher', $e->getMessage(), 'failed');
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Checks whether a voucher's Hotspot user has ever actually been used
+     * (RouterOS keeps a cumulative "uptime" on the user object itself,
+     * separate from any currently-active session) — used by
+     * Voucher::refreshStatusFromRouter() to reconcile our local
+     * unused/used bookkeeping with what the router has actually seen.
+     *
+     * @return array{success: bool, ever_used?: bool, mac?: ?string, message?: string}
+     */
+    public function checkHotspotUserUsage(int $routerId, string $username): array
+    {
+        $router = $this->find($routerId);
+        if (!$router) {
+            return ['success' => false, 'message' => 'Router not found.'];
+        }
+
+        try {
+            $api = $this->openConnection($router);
+            $existing = $api->command('/ip/hotspot/user/print', ['?name' => $username]);
+            $api->close();
+
+            if (empty($existing)) {
+                return ['success' => false, 'message' => 'Voucher not found on router.'];
+            }
+
+            $uptime = $existing[0]['uptime'] ?? '0s';
+            $everUsed = $uptime !== '0s' && $uptime !== '0s000ms' && $uptime !== '';
+
+            // The MAC that redeemed a voucher is only visible while the
+            // session is active (Router::listActiveHotspot()) — RouterOS
+            // doesn't keep it on the user object itself once the session
+            // ends, so this only reports whether it's ever been used.
+            return ['success' => true, 'ever_used' => $everUsed];
+        } catch (Throwable $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
      * Disconnects an active Hotspot session by username (or MAC address,
      * for MAC-bound setups where the "user" field is the MAC itself).
      */

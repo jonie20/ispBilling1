@@ -1,0 +1,116 @@
+<!--
+  ISP Billing System — Hotspot login page template
+  ==================================================
+  This is a RouterOS Hotspot template file, NOT served by this PHP app —
+  it lives on the MikroTik router itself. Upload it via WinBox:
+  Files -> hotspot (folder) -> drag this in as "login.html" (replacing
+  the existing one), for every Hotspot server's html-directory.
+
+  Why this isn't pushed automatically: RouterOS's binary API (what
+  classes/RouterosApiClient.php speaks) doesn't have a reliable way to
+  write arbitrary file content — file transfer to a router is normally
+  done via FTP/SFTP or WinBox's drag-and-drop, which this build doesn't
+  wire up (same reasoning as the config backup feature in Module 8: it's
+  a real gap, called out rather than silently skipped).
+
+  Before uploading, replace BUY_ACCESS_URL below with your actual public
+  purchase page URL, e.g.:
+    https://yourdomain.com/hotspot/portal.php?router_id=3
+  (the router_id makes sure customers on this router only see packages
+  meant for it — find the right id under Routers in the admin panel).
+
+  This keeps MikroTik's own template variables ($(if ...), $(error), etc.)
+  intact so it stays compatible with the walled-garden / trial /
+  advertisement mechanisms built into RouterOS Hotspot — only the visual
+  layout and the single voucher/PIN field are custom.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiFi Login</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: #0B1220;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 32px 26px;
+    width: 100%; max-width: 340px; margin: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  .brand { text-align: center; margin-bottom: 18px; }
+  .brand .mark {
+    width: 46px; height: 46px; border-radius: 12px; margin: 0 auto 10px;
+    background: linear-gradient(135deg, #12B3A6, #1FD6C4);
+    display: flex; align-items: center; justify-content: center;
+    color: #0B1220; font-weight: 700; font-size: 15px;
+  }
+  h1 { font-size: 17px; text-align: center; margin: 0 0 4px; color: #16213A; }
+  p.sub { text-align: center; color: #6B7690; font-size: 13px; margin: 0 0 20px; }
+  label { display: block; font-size: 12.5px; font-weight: 600; color: #16213A; margin-bottom: 6px; }
+  input[type=text], input[type=password] {
+    width: 100%; padding: 12px 14px; font-size: 15px; letter-spacing: 0.06em;
+    border: 1.5px solid #E2E6EF; border-radius: 8px; margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  input[type=text]:focus { outline: none; border-color: #12B3A6; }
+  button {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    background: #12B3A6; color: #0B1220; font-weight: 700; font-size: 14.5px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(0.95); }
+  .buy-link {
+    display: block; text-align: center; margin-top: 16px;
+    font-size: 13px; color: #12B3A6; text-decoration: none; font-weight: 600;
+  }
+  .error {
+    background: #FDEDED; color: #9A2E2E; border: 1px solid #F6C7C7;
+    border-radius: 8px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <div class="mark">WiFi</div>
+  </div>
+  <h1>Connect to WiFi</h1>
+  <p class="sub">Enter your voucher code below to get online.</p>
+
+  $(if error)
+  <div class="error">$(error)</div>
+  $(endif)
+
+  <form name="login" action="$(link-login-only)" method="post">
+    <input type="hidden" name="dst" value="$(link-orig)">
+    <input type="hidden" name="popup" value="true">
+
+    <label for="voucher">Voucher / PIN Code</label>
+    <input type="text" name="username" id="voucher" placeholder="XXXXXXXX" autocomplete="off" autocapitalize="characters" required>
+
+    <!-- Vouchers use the same code as both username and password (see
+         Voucher::generateBatch()) so the customer only ever sees one
+         field — this hidden field is kept in sync with it by the script
+         below right before the form submits. -->
+    <input type="hidden" name="password" id="hiddenPassword">
+
+    <button type="submit">Connect</button>
+  </form>
+
+  <a class="buy-link" href="BUY_ACCESS_URL" target="_blank">Don't have a code? Buy access &rarr;</a>
+</div>
+
+<script>
+  document.forms['login'].addEventListener('submit', function () {
+    var code = document.getElementById('voucher').value.trim();
+    document.getElementById('hiddenPassword').value = code;
+  });
+</script>
+</body>
+</html>

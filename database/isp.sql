@@ -253,6 +253,7 @@ CREATE TABLE IF NOT EXISTS `sessions_log` (
     `customer_id` INT UNSIGNED NOT NULL,
     `router_id` INT UNSIGNED NOT NULL,
     `session_type` ENUM('pppoe','hotspot') NOT NULL,
+    `acct_session_id` VARCHAR(64) DEFAULT NULL,
     `ip_address` VARCHAR(45) DEFAULT NULL,
     `mac_address` VARCHAR(20) DEFAULT NULL,
     `uptime_seconds` INT UNSIGNED DEFAULT NULL,
@@ -263,7 +264,8 @@ CREATE TABLE IF NOT EXISTS `sessions_log` (
     FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`router_id`) REFERENCES `routers`(`id`) ON DELETE CASCADE,
     INDEX `idx_sessions_customer` (`customer_id`),
-    INDEX `idx_sessions_active` (`ended_at`)
+    INDEX `idx_sessions_active` (`ended_at`),
+    INDEX `idx_sessions_acct` (`acct_session_id`)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `hotspot_vouchers` (
@@ -271,6 +273,9 @@ CREATE TABLE IF NOT EXISTS `hotspot_vouchers` (
     `code` VARCHAR(20) NOT NULL UNIQUE,
     `package_id` INT UNSIGNED NOT NULL,
     `router_id` INT UNSIGNED NOT NULL,
+    `customer_id` INT UNSIGNED DEFAULT NULL,
+    `payment_id` INT UNSIGNED DEFAULT NULL,
+    `validity_days` INT UNSIGNED DEFAULT NULL,
     `status` ENUM('unused','used','expired') NOT NULL DEFAULT 'unused',
     `used_by_mac` VARCHAR(20) DEFAULT NULL,
     `used_at` DATETIME DEFAULT NULL,
@@ -278,7 +283,10 @@ CREATE TABLE IF NOT EXISTS `hotspot_vouchers` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`package_id`) REFERENCES `packages`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`router_id`) REFERENCES `routers`(`id`) ON DELETE CASCADE,
-    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+    FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON DELETE SET NULL,
+    FOREIGN KEY (`payment_id`) REFERENCES `payments`(`id`) ON DELETE SET NULL,
+    FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL,
+    INDEX `idx_voucher_status` (`status`)
 ) ENGINE=InnoDB;
 
 -- =====================================================================
@@ -360,6 +368,17 @@ CREATE TABLE IF NOT EXISTS `email_logs` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON DELETE SET NULL,
     INDEX `idx_email_status` (`status`)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `radius_auth_logs` (
+    `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `username` VARCHAR(100) NOT NULL,
+    `result` ENUM('accept','reject') NOT NULL,
+    `reason` VARCHAR(255) DEFAULT NULL,
+    `nas_ip` VARCHAR(45) DEFAULT NULL,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_radius_username` (`username`),
+    INDEX `idx_radius_result` (`result`)
 ) ENGINE=InnoDB;
 
 -- =====================================================================
