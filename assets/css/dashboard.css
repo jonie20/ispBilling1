@@ -1,0 +1,78 @@
+/* Dashboard stat cards and grid layout. Chart styling is extended
+   in the Dashboard & Reports module. */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card .icon {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-signal-soft);
+  color: var(--color-signal-dark);
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+
+.stat-card .value {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-card .label {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.stat-card.accent-amber .icon { background: #FDF3E3; color: var(--color-amber); }
+.stat-card.accent-red .icon { background: #FDEDED; color: var(--color-red); }
+.stat-card.accent-green .icon { background: #E8F7EE; color: var(--color-green); }
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+.panel-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .panel-grid { grid-template-columns: 1fr; }
+  .panel-grid-3 { grid-template-columns: 1fr; }
+}
+
+.chart-placeholder {
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.chart-box { position: relative; height: 260px; }
+.chart-box-sm { height: 210px; }

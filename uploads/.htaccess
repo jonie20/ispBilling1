@@ -1,0 +1,8 @@
+# Uploaded files (customer photos, later: ticket screenshots, technician
+# job photos) must never be executable. This blocks PHP execution even if
+# a malicious file slipped past FileUpload's image validation.
+<FilesMatch "\.(php|php\d?|phtml|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes

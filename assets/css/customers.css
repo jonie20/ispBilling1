@@ -1,0 +1,87 @@
+/* Customer module: registration/edit form grid, list toolbar, profile card */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px 20px;
+}
+
+@media (max-width: 720px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.list-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.list-toolbar .form-group { margin-bottom: 0; }
+.list-toolbar .form-control { min-width: 220px; }
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.pagination a, .pagination span {
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.pagination a:hover { background: var(--color-bg); text-decoration: none; }
+.pagination .active { background: var(--color-signal); border-color: var(--color-signal); color: var(--color-ink); font-weight: 600; }
+
+.row-actions { display: flex; gap: 8px; }
+.row-actions a, .row-actions button {
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.row-actions a:hover, .row-actions button:hover { background: var(--color-bg); }
+.row-actions .danger:hover { background: #FDEDED; color: var(--color-red); border-color: #F6C7C7; }
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-photo {
+  width: 72px; height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--color-signal-soft);
+}
+
+.profile-photo-placeholder {
+  width: 72px; height: 72px;
+  border-radius: 14px;
+  background: var(--color-signal-soft);
+  color: var(--color-signal-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.detail-item .label { font-size: 11.5px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
+.detail-item .value { font-size: 14px; font-weight: 500; }

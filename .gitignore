@@ -1,0 +1,14 @@
+.env
+storage_*.log
+storage_*.json
+uploads/*
+!uploads/.htaccess
+!uploads/customers/.gitkeep
+downloads/*
+!downloads/.gitkeep
+backups/*
+!backups/.htaccess
+!backups/.gitkeep
+vendor/
+node_modules/
+.DS_Store

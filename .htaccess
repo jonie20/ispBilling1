@@ -1,0 +1,11 @@
+# Block direct web access to secrets and internal cache/log files.
+# (These aren't in a folder outside the webroot yet — see README's
+# production hardening note — so this is the defense-in-depth layer
+# until the document root is moved up a level.)
+<FilesMatch "^(\.env|storage_.*\.(log|json))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_dir.c>
+    Options -Indexes
+</IfModule>
